@@ -82,12 +82,9 @@ export default function App() {
   };
 
   const handleCreateNote = async (note: NewNote) => {
-    await createNoteMutation.mutateAsync(note).catch(() => {
-      // Errors are handled in the onError callback of the mutation.
-    });
+    await createNoteMutation.mutateAsync(note).catch(() => {});
   };
 
-  // Deleting the last note on the last page: move back one page.
   const handleDeleteNote = (id: string) => {
     const isLastNoteOnLastPage =
       notes.length === 1 && page === totalPages && page > 1;

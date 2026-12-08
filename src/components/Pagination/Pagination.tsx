@@ -1,5 +1,15 @@
-import ReactPaginate from "react-paginate";
+import ReactPaginateModule from "react-paginate";
+import type { ComponentType } from "react";
+import type { ReactPaginateProps } from "react-paginate";
 import css from "./Pagination.module.css";
+
+type ReactPaginateComponent = ComponentType<ReactPaginateProps>;
+
+const ReactPaginate: ReactPaginateComponent =
+  typeof ReactPaginateModule === "function"
+    ? ReactPaginateModule
+    : (ReactPaginateModule as unknown as { default: ReactPaginateComponent })
+        .default;
 
 interface PaginationProps {
   pageCount: number;
