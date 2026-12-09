@@ -1,12 +1,14 @@
 import { ErrorMessage, Field, Form, Formik } from "formik";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "react-hot-toast";
 import * as Yup from "yup";
 import css from "./NoteForm.module.css";
+import { createNote } from "../../services/noteService";
 import { NOTE_TAGS } from "../../types/note";
 import type { NewNote } from "../../types/note";
 
 interface NoteFormProps {
-  onCancel: () => void;
-  onSubmit: (note: NewNote) => Promise<void>;
+  onClose: () => void;
 }
 
 const noteFormSchema = Yup.object().shape({
@@ -27,9 +29,27 @@ const initialValues: NewNote = {
   tag: "Todo",
 };
 
-export default function NoteForm({ onCancel, onSubmit }: NoteFormProps) {
+export default function NoteForm({ onClose }: NoteFormProps) {
+  const queryClient = useQueryClient();
+
+  const createNoteMutation = useMutation({
+    mutationFn: (newNote: NewNote) => createNote(newNote),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["notes"] });
+      toast.success("Note created successfully");
+    },
+    onError: () => {
+      toast.error("Failed to create the note. Please try again.");
+    },
+  });
+
   const handleSubmit = async (values: NewNote) => {
-    await onSubmit(values);
+    try {
+      await createNoteMutation.mutateAsync(values);
+      onClose();
+    } catch {
+      // The error is handled by the onError callback of the mutation.
+    }
   };
 
   return (
@@ -78,14 +98,14 @@ export default function NoteForm({ onCancel, onSubmit }: NoteFormProps) {
             <button
               type="button"
               className={css.cancelButton}
-              onClick={onCancel}
+              onClick={onClose}
             >
               Cancel
             </button>
             <button
               type="submit"
               className={css.submitButton}
-              disabled={isSubmitting}
+              disabled={isSubmitting || createNoteMutation.isPending}
             >
               Create note
             </button>
